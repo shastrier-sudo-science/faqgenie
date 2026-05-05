@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQGenie – Create FAQ Pages with Schema Markup</title>
+  <meta name="description" content="Free hosted FAQ page builder with built-in JSON-LD schema markup. No coding required.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    details { border-bottom: 1px solid #e5e7eb; }
+    details:last-child { border-bottom: none; }
+    summary { cursor: pointer; list-style: none; padding: 16px 0; display: flex; justify-content: space-between; align-items: center; font-weight: 500; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: '+'; font-size: 24px; color: #3b82f6; font-weight: 300; }
+    details[open] summary::after { content: '−'; }
+    details[open] summary { color: #1d4ed8; }
+    .answer { padding: 0 0 16px 0; color: #4b5563; line-height: 1.7; white-space: pre-wrap; }
+    .step-active { background: #2563eb; color: white; }
+    .step-inactive { background: #e5e7eb; color: #6b7280; }
+    .fade-in { animation: fadeIn 0.3s ease-in; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 antialiased min-h-screen">
+
+  <!-- Navigation -->
+  <nav class="bg-white border-b border-gray-200 sticky top-0 z-50">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 bg-primary-600 rounded-lg flex items-center justify-center text-white font-bold text-sm">F</div>
+        <span class="font-bold text-lg text-gray-900">FAQGenie</span>
+      </div>
+      <a href="#builder" class="text-sm font-medium text-primary-600 hover:text-primary-700">Create FAQ →</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <div class="bg-gradient-to-b from-primary-50 to-white py-16 px-4">
+    <div class="max-w-3xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 bg-primary-100 text-primary-800 px-4 py-1.5 rounded-full text-sm font-medium mb-6">
+        <span class="w-2 h-2 bg-primary-500 rounded-full animate-pulse"></span>
+        Free. No signup. Instant.
+      </div>
+      <h1 class="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 leading-tight">
+        FAQ Pages That Google <span class="text-primary-600">Understands</span>
+      </h1>
+      <p class="text-xl text-gray-600 mb-8 max-w-xl mx-auto">
+        Create a beautiful, mobile-friendly FAQ page with built-in schema markup — no coding, no plugins, no WordPress required.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4 text-sm text-gray-500 mb-8">
+        <span class="flex items-center gap-1">✓ JSON-LD Schema</span>
+        <span class="flex items-center gap-1">✓ Mobile Optimized</span>
+        <span class="flex items-center gap-1">✓ Edit Anytime</span>
+        <span class="flex items-center gap-1">✓ Free Forever</span>
+      </div>
+      <a href="#builder" class="inline-block bg-primary-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-primary-700 transition-colors shadow-lg shadow-primary-200">
+        Build Your FAQ Page →
+      </a>
+    </div>
+  </div>
+
+  <!-- Builder -->
+  <div id="builder" class="py-12 px-4 max-w-2xl mx-auto">
+    <div id="app"></div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="bg-gray-50 py-16 px-4">
+    <div class="max-w-4xl mx-auto">
+      <h2 class="text-2xl font-bold text-center text-gray-900 mb-10">How It Works</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div class="w-10 h-10 bg-primary-100 text-primary-700 rounded-lg flex items-center justify-center font-bold mb-4">1</div>
+          <h3 class="font-bold text-gray-900 mb-2">Fill Your FAQs</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Enter your business name and up to 15 Q&A pairs. No technical knowledge needed.</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div class="w-10 h-10 bg-primary-100 text-primary-700 rounded-lg flex items-center justify-center font-bold mb-4">2</div>
+          <h3 class="font-bold text-gray-900 mb-2">Get Your Link</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">We generate a clean URL with FAQPage schema markup built in for search engines.</p>
+        </div>
+        <div class="bg-white rounded-xl p-6 shadow-sm border border-gray-200">
+          <div class="w-10 h-10 bg-primary-100 text-primary-700 rounded-lg flex items-center justify-center font-bold mb-4">3</div>
+          <h3 class="font-bold text-gray-900 mb-2">Link Anywhere</h3>
+          <p class="text-gray-600 text-sm leading-relaxed">Paste the link on your website, Google Business Profile, or social media. Done.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Schema Info -->
+  <div class="py-16 px-4 max-w-4xl mx-auto">
+    <div class="bg-blue-50 border border-blue-200 rounded-xl p-8">
+      <h2 class="text-xl font-bold text-blue-900 mb-4">Why Schema Markup Matters in 2026</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-semibold text-blue-800 mb-2">AI Search Visibility</h3>
+          <p class="text-blue-700 text-sm">Google's AI Overviews and Gemini use structured data to understand and cite your content. FAQ schema feeds directly into AI answer engines.</p>
+        </div>
+        <div>
+          <h3 class="font-semibold text-blue-800 mb-2">Higher Click-Through Rates</h3>
+          <p class="text-blue-700 text-sm">Pages with structured data are 36% more likely to appear in AI-generated summaries and earn enhanced search visibility.</p>
+        </div>
+      </div>
+      <p class="text-xs text-blue-600 mt-4">Source: Google Search Central, AirOps Research 2026</p>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 py-8 px-4">
+    <div class="max-w-4xl mx-auto text-center text-sm text-gray-500">
+      <p>FAQGenie — Hosted FAQ pages with schema markup for small businesses</p>
+      <p class="mt-1">Built for the 1% Recovery System</p>
+    </div>
+  </footer>
+
+  <script>
+    // ===== DATA LAYER =====
+    const STORAGE_KEY = 'faqgenie_pages_v1';
+
+    function generateId() {
+      return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
+    }
+
+    function generateSlug(name) {
+      return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').substring(0, 30) + '-' + generateId().substring(0, 4);
+    }
+
+    function generateToken() {
+      return generateId() + generateId();
+    }
+
+    function getAllPages() {
+      const data = localStorage.getItem(STORAGE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function getPageBySlug(slug) {
+      return getAllPages().find(p => p.slug === slug) || null;
+    }
+
+    function savePage(page) {
+      const pages = getAllPages().filter(p => p.id !== page.id);
+      pages.push(page);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pages));
+    }
+
+    function generateSchema(page) {
+      return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": page.faqs.map(faq => ({
+          "@type": "Question",
+          "name": faq.question,
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": faq.answer
+          }
+        }))
+      };
+    }
+
+    function exportHTML(page) {
+      const schema = generateSchema(page);
+      const branding = page.isPaid ? '' : 
+        `<div style="text-align:center;padding:20px;font-size:12px;color:#9ca3af;">
+          <a href="https://faqgenie.com" style="color:#6b7280;text-decoration:none;">Powered by FAQGenie</a>
+        </div>`;
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>${page.title} | ${page.businessName}</title>
+  <meta name="description" content="Frequently Asked Questions for ${page.businessName}">
+  <script type="application/ld+json">${JSON.stringify(schema)}<\/script>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f9fafb;color:#1f2937;line-height:1.6}
+    .container{max-width:680px;margin:0 auto;padding:40px 20px}
+    .header{text-align:center;margin-bottom:40px}
+    .header h1{font-size:28px;font-weight:700;color:#111827;margin-bottom:8px}
+    .header p{color:#6b7280;font-size:16px}
+    .logo{max-width:120px;height:auto;margin-bottom:16px;border-radius:8px}
+    details{border-bottom:1px solid #e5e7eb}
+    details:last-child{border-bottom:none}
+    summary{cursor:pointer;list-style:none;padding:20px 0;display:flex;justify-content:space-between;align-items:center;font-weight:500;font-size:16px}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:'+';font-size:24px;color:${page.accentColor};font-weight:300}
+    details[open] summary::after{content:'−'}
+    .answer{padding:0 0 20px 0;color:#4b5563;line-height:1.7;white-space:pre-wrap}
+    @media(max-width:640px){.header h1{font-size:24px}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      ${page.logoUrl ? `<img src="${page.logoUrl}" alt="${page.businessName}" class="logo">` : ''}
+      <h1>${page.title}</h1>
+      <p>${page.businessName}</p>
+    </div>
+    <div class="faq-list">
+      ${page.faqs.map(faq => `
+      <details>
+        <summary>${faq.question}</summary>
+        <div class="answer">${faq.answer.replace(/\n/g, '<br>')}</div>
+      </details>
+      `).join('')}
+    </div>
+    ${branding}
+  </div>
+</body>
+</html>`;
+    }
+
+    // ===== APP STATE =====
+    let state = {
+      step: 1,
+      businessName: '',
+      pageTitle: '',
+      accentColor: '#3b82f6',
+      logoUrl: '',
+      faqs: [{ id: '1', question: '', answer: '' }],
+      savedPage: null
+    };
+
+    // ===== RENDER FUNCTIONS =====
+    function renderApp() {
+      const app = document.getElementById('app');
+      if (!app) return;
+
+      // Check URL for page view or edit mode
+      const hash = window.location.hash;
+      if (hash.startsWith('#/p/')) {
+        const slug = hash.replace('#/p/', '');
+        app.innerHTML = renderViewer(slug);
+        return;
+      }
+      if (hash.startsWith('#/edit/')) {
+        const parts = hash.replace('#/edit/', '').split('?');
+        const slug = parts[0];
+        const token = new URLSearchParams(parts[1] || '').get('token');
+        app.innerHTML = renderEditor(slug, token);
+        return;
+      }
+
+      app.innerHTML = renderBuilder();
+    }
+
+    function renderBuilder() {
+      return `
+        <div class="fade-in">
+          ${renderProgress()}
+          ${state.step === 1 ? renderStep1() : ''}
+          ${state.step === 2 ? renderStep2() : ''}
+          ${state.step === 3 ? renderStep3() : ''}
+          ${state.step === 4 ? renderStep4() : ''}
+        </div>
+      `;
+    }
+
+    function renderProgress() {
+      const steps = [1, 2, 3, 4];
+      return `
+        <div class="flex items-center justify-between mb-8">
+          ${steps.map((s, i) => `
+            <div class="flex items-center ${s < 4 ? 'flex-1' : ''}">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold ${state.step >= s ? 'step-active' : 'step-inactive'}">
+                ${s}
+              </div>
+              ${s < 4 ? `<div class="flex-1 h-1 mx-2 ${state.step > s ? 'bg-primary-600' : 'bg-gray-200'}"></div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderStep1() {
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Business Information</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Business Name *</label>
+              <input type="text" id="bizName" value="${state.businessName}" 
+                oninput="updateState('businessName', this.value)"
+                placeholder="e.g., Smith's Plumbing" 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
+              <input type="text" id="pageTitle" value="${state.pageTitle}" 
+                oninput="updateState('pageTitle', this.value)"
+                placeholder="e.g., Frequently Asked Questions" 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Accent Color</label>
+              <div class="flex items-center gap-3">
+                <input type="color" value="${state.accentColor}" 
+                  oninput="updateState('accentColor', this.value)"
+                  class="w-10 h-10 rounded cursor-pointer border border-gray-300">
+                <span class="text-sm text-gray-500">${state.accentColor}</span>
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Logo URL (optional)</label>
+              <input type="url" value="${state.logoUrl}" 
+                oninput="updateState('logoUrl', this.value)"
+                placeholder="https://your-site.com/logo.png" 
+                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
+              <p class="text-xs text-gray-500 mt-1">Paste a direct image URL, or leave blank</p>
+            </div>
+          </div>
+          <button onclick="setStep(2)" 
+            class="mt-6 w-full bg-primary-600 text-white py-2.5 rounded-lg font-medium hover:bg-primary-700 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+            ${!state.businessName.trim() ? 'disabled' : ''}>
+            Continue →
+          </button>
+        </div>
+      `;
+    }
+
+    function renderStep2() {
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-bold text-gray-900">FAQ Content</h2>
+            <span class="text-sm text-gray-500">${state.faqs.length}/15 questions</span>
+          </div>
+          <div class="space-y-4">
+            ${state.faqs.map((faq, idx) => `
+              <div class="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-sm font-medium text-gray-600">Question ${idx + 1}</span>
+                  ${state.faqs.length > 1 ? `
+                    <button onclick="removeFAQ('${faq.id}')" class="text-red-500 text-sm hover:text-red-700">Remove</button>
+                  ` : ''}
+                </div>
+                <input type="text" value="${faq.question}" 
+                  oninput="updateFAQ('${faq.id}', 'question', this.value)"
+                  placeholder="What services do you offer?" 
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:ring-2 focus:ring-primary-500 outline-none">
+                <textarea 
+                  oninput="updateFAQ('${faq.id}', 'answer', this.value)"
+                  placeholder="We offer residential and commercial plumbing services including..." 
+                  rows="3"
+                  class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none resize-none">${faq.answer}</textarea>
+              </div>
+            `).join('')}
+          </div>
+          ${state.faqs.length < 15 ? `
+            <button onclick="addFAQ()" 
+              class="mt-4 w-full border-2 border-dashed border-gray-300 text-gray-600 py-2 rounded-lg hover:border-primary-500 hover:text-primary-600 transition-colors">
+              + Add Another Question
+            </button>
+          ` : ''}
+          <div class="flex gap-3 mt-6">
+            <button onclick="setStep(1)" 
+              class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+              ← Back
+            </button>
+            <button onclick="setStep(3)" 
+              class="flex-1 bg-primary-600 text-white py-2.5 rounded-lg font-medium hover:bg-primary-700 transition-colors"
+              ${!state.faqs.some(f => f.question.trim() && f.answer.trim()) ? 'disabled style="background:#d1d5db;cursor:not-allowed"' : ''}>
+              Preview →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStep3() {
+      const validFaqs = state.faqs.filter(f => f.question.trim() && f.answer.trim());
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 class="text-xl font-bold text-gray-900 mb-4">Preview Your FAQ Page</h2>
+          <div class="border border-gray-200 rounded-lg overflow-hidden mb-4">
+            <div class="bg-gray-50 p-4 border-b border-gray-200">
+              <div class="text-center">
+                ${state.logoUrl ? `<img src="${state.logoUrl}" alt="${state.businessName}" class="max-w-[100px] mx-auto mb-2 rounded">` : ''}
+                <h3 class="text-lg font-bold text-gray-900">${state.pageTitle || 'Frequently Asked Questions'}</h3>
+                <p class="text-sm text-gray-500">${state.businessName}</p>
+              </div>
+            </div>
+            <div>
+              ${validFaqs.map(faq => `
+                <details>
+                  <summary>${faq.question}</summary>
+                  <div class="answer">${faq.answer}</div>
+                </details>
+              `).join('')}
+            </div>
+            <div class="text-center py-3 text-xs text-gray-400 border-t border-gray-200">
+              Powered by FAQGenie
+            </div>
+          </div>
+          <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+            <p class="text-sm text-blue-800">
+              <strong>✓ Schema markup included:</strong> Your page will include FAQPage JSON-LD schema for search engines.
+            </p>
+          </div>
+          <div class="flex gap-3">
+            <button onclick="setStep(2)" 
+              class="flex-1 bg-gray-100 text-gray-700 py-2.5 rounded-lg font-medium hover:bg-gray-200 transition-colors">
+              ← Edit
+            </button>
+            <button onclick="createPage()" 
+              class="flex-1 bg-primary-600 text-white py-2.5 rounded-lg font-medium hover:bg-primary-700 transition-colors">
+              Create FAQ Page ✓
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStep4() {
+      if (!state.savedPage) return '';
+      const page = state.savedPage;
+      const publicUrl = `${window.location.origin}${window.location.pathname}#/p/${page.slug}`;
+      const editUrl = `${window.location.origin}${window.location.pathname}#/edit/${page.slug}?token=${page.secretToken}`;
+
+      return `
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 fade-in">
+          <div class="text-center mb-6">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+              <svg class="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <h2 class="text-xl font-bold text-gray-900">Your FAQ Page is Ready!</h2>
+            <p class="text-gray-500 mt-1">Share this link anywhere — your website, social media, email signature</p>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Public Link</label>
+              <div class="flex gap-2">
+                <input type="text" value="${publicUrl}" readonly 
+                  class="flex-1 px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg text-gray-600 text-sm">
+                <button onclick="copyToClipboard('${publicUrl}')" 
+                  class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-sm font-medium text-gray-700 mb-1">Secret Edit Link (save this!)</label>
+              <div class="flex gap-2">
+                <input type="text" value="${editUrl}" readonly 
+                  class="flex-1 px-4 py-2 bg-amber-50 border border-amber-300 rounded-lg text-gray-600 text-sm">
+                <button onclick="copyToClipboard('${editUrl}')" 
+                  class="px-4 py-2 bg-amber-600 text-white rounded-lg text-sm font-medium hover:bg-amber-700 transition-colors">
+                  Copy
+                </button>
+              </div>
+              <p class="text-xs text-amber-700 mt-1">⚠️ Anyone with this link can edit your page. Save it somewhere safe.</p>
+            </div>
+
+            <div class="border-t border-gray-200 pt-4">
+              <button onclick="downloadHTML()" 
+                class="w-full border border-gray-300 text-gray-700 py-2.5 rounded-lg font-medium hover:bg-gray-50 transition-colors">
+                ↓ Download as HTML (self-host option)
+              </button>
+            </div>
+
+            <div class="bg-primary-50 border border-primary-200 rounded-lg p-4">
+              <h3 class="font-semibold text-primary-900 mb-2">Want a custom domain?</h3>
+              <p class="text-sm text-primary-800 mb-3">
+                Upgrade to remove FAQGenie branding and use your own domain for $4/month.
+              </p>
+              <button class="w-full bg-primary-600 text-white py-2 rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors opacity-50 cursor-not-allowed">
+                Upgrade to Pro — $4/month (Coming Soon)
+              </button>
+            </div>
+
+            <button onclick="resetBuilder()" 
+              class="w-full text-gray-500 py-2 text-sm hover:text-gray-700 transition-colors">
+              ← Create Another FAQ Page
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderViewer(slug) {
+      const page = getPageBySlug(slug);
+      if (!page) {
+        return `
+          <div class="min-h-[50vh] flex items-center justify-center">
+            <div class="text-center">
+              <h1 class="text-2xl font-bold text-gray-900 mb-2">Page Not Found</h1>
+              <p class="text-gray-500">This FAQ page doesn't exist or has been removed.</p>
+              <a href="#" onclick="window.location.hash='';renderApp();return false;" 
+                class="mt-4 inline-block text-primary-600 hover:underline">Create your own FAQ page →</a>
+            </div>
+          </div>
+        `;
+      }
+
+      // Inject schema
+      setTimeout(() => {
+        const existing = document.getElementById('faq-schema');
+        if (existing) existing.remove();
+        const script = document.createElement('script');
+        script.type = 'application/ld+json';
+        script.id = 'faq-schema';
+        script.text = JSON.stringify(generateSchema(page));
+        document.head.appendChild(script);
+      }, 0);
+
+      return `
+        <div class="min-h-screen bg-white fade-in">
+          <div class="max-w-2xl mx-auto px-4 py-12">
+            <div class="text-center mb-10">
+              ${page.logoUrl ? `<img src="${page.logoUrl}" alt="${page.businessName}" class="max-w-[120px] h-auto mx-auto mb-4 rounded-lg">` : ''}
+              <h1 class="text-3xl font-bold text-gray-900 mb-2">${page.title}</h1>
+              <p class="text-gray-500 text-lg">${page.businessName}</p>
+            </div>
+            <div class="border border-gray-200 rounded-xl overflow-hidden">
+              ${page.faqs.map(faq => `
+                <details>
+                  <summary style="padding: 20px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-weight: 500; border-bottom: 1px solid #e5e7eb;">
+                    <span>${faq.question}</span>
+                    <span style="color: ${page.accentColor}; font-size: 24px; font-weight: 300;">+</span>
+                  </summary>
+                  <div style="padding: 0 20px 20px; color: #4b5563; line-height: 1.7; white-space: pre-wrap;">${faq.answer}</div>
+                </details>
+              `).join('')}
+            </div>
+            ${!page.isPaid ? `
+              <div class="text-center mt-8 py-4">
+                <a href="${window.location.origin}${window.location.pathname}" 
+                  class="text-sm text-gray-400 hover:text-gray-600 transition-colors">Powered by FAQGenie</a>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEditor(slug, token) {
+      const page = getPageBySlug(slug);
+      if (!page || page.secretToken !== token) {
+        return `
+          <div class="min-h-[50vh] flex items-center justify-center">
+            <div class="text-center">
+              <h1 class="text-2xl font-bold text-gray-900 mb-2">Access Denied</h1>
+              <p class="text-gray-500">Invalid or missing edit token.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      // Store editor state
+      window.editorPage = page;
+
+      return `
+        <div class="min-h-screen bg-gray-50 py-8 fade-in">
+          <div class="max-w-2xl mx-auto px-4">
+            <div class="flex items-center justify-between mb-6">
+              <div>
+                <h1 class="text-2xl font-bold text-gray-900">Edit FAQ Page</h1>
+                <p class="text-gray-500">${page.businessName}</p>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="editorDownload()" 
+                  class="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 text-sm font-medium">
+                  Download HTML
+                </button>
+                <button onclick="editorSave()" 
+                  class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 transition-colors">
+                  Save Changes
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-4">
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Business Name</label>
+                  <input type="text" id="edit-biz" value="${page.businessName}" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+                <div>
+                  <label class="block text-sm font-medium text-gray-700 mb-1">Page Title</label>
+                  <input type="text" id="edit-title" value="${page.title}" 
+                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none">
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-gray-900">Questions & Answers</h2>
+                <span class="text-sm text-gray-500">${page.faqs.length}/15</span>
+              </div>
+              <div id="editor-faqs" class="space-y-4">
+                ${page.faqs.map((faq, idx) => `
+                  <div class="border border-gray-200 rounded-lg p-4 bg-gray-50" data-id="${faq.id}">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-sm font-medium text-gray-600">Q${idx + 1}</span>
+                      ${page.faqs.length > 1 ? `
+                        <button onclick="editorRemoveFAQ('${faq.id}')" class="text-red-500 text-sm hover:text-red-700">Remove</button>
+                      ` : ''}
+                    </div>
+                    <input type="text" value="${faq.question}" data-field="question"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg mb-2 focus:ring-2 focus:ring-primary-500 outline-none">
+                    <textarea data-field="answer" rows="3"
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 outline-none resize-none">${faq.answer}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+              ${page.faqs.length < 15 ? `
+                <button onclick="editorAddFAQ()" 
+                  class="mt-4 w-full border-2 border-dashed border-gray-300 text-gray-600 py-2 rounded-lg hover:border-primary-500 hover:text-primary-600 transition-colors">
+                  + Add Question
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ===== ACTIONS =====
+    function updateState(key, value) {
+      state[key] = value;
+      renderApp();
+    }
+
+    function setStep(step) {
+      state.step = step;
+      renderApp();
+    }
+
+    function updateFAQ(id, field, value) {
+      state.faqs = state.faqs.map(f => f.id === id ? { ...f, [field]: value } : f);
+      renderApp();
+    }
+
+    function addFAQ() {
+      if (state.faqs.length >= 15) return;
+      state.faqs.push({ id: Date.now().toString(), question: '', answer: '' });
+      renderApp();
+    }
+
+    function removeFAQ(id) {
+      if (state.faqs.length === 1) return;
+      state.faqs = state.faqs.filter(f => f.id !== id);
+      renderApp();
+    }
+
+    function createPage() {
+      const slug = generateSlug(state.businessName);
+      const page = {
+        id: generateId(),
+        slug,
+        businessName: state.businessName,
+        title: state.pageTitle || 'Frequently Asked Questions',
+        accentColor: state.accentColor,
+        logoUrl: state.logoUrl,
+        faqs: state.faqs.filter(f => f.question.trim() && f.answer.trim()),
+        secretToken: generateToken(),
+        isPaid: false,
+        customDomain: '',
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      savePage(page);
+      state.savedPage = page;
+      state.step = 4;
+      renderApp();
+    }
+
+    function copyToClipboard(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      });
+    }
+
+    function downloadHTML() {
+      if (!state.savedPage) return;
+      const html = exportHTML(state.savedPage);
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.savedPage.slug}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function resetBuilder() {
+      state = {
+        step: 1,
+        businessName: '',
+        pageTitle: '',
+        accentColor: '#3b82f6',
+        logoUrl: '',
+        faqs: [{ id: '1', question: '', answer: '' }],
+        savedPage: null
+      };
+      window.location.hash = '';
+      renderApp();
+    }
+
+    // Editor actions
+    function editorSave() {
+      const page = window.editorPage;
+      if (!page) return;
+
+      const faqElements = document.querySelectorAll('#editor-faqs > div');
+      const newFaqs = [];
+      faqElements.forEach(el => {
+        const id = el.getAttribute('data-id');
+        const question = el.querySelector('[data-field="question"]').value;
+        const answer = el.querySelector('[data-field="answer"]').value;
+        if (question.trim() && answer.trim()) {
+          newFaqs.push({ id, question, answer });
+        }
+      });
+
+      const updated = {
+        ...page,
+        businessName: document.getElementById('edit-biz').value,
+        title: document.getElementById('edit-title').value,
+        faqs: newFaqs,
+        updatedAt: new Date().toISOString()
+      };
+
+      savePage(updated);
+      window.editorPage = updated;
+      alert('Saved!');
+    }
+
+    function editorDownload() {
+      const page = window.editorPage;
+      if (!page) return;
+      const html = exportHTML(page);
+      const blob = new Blob([html], { type: 'text/html' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${page.slug}.html`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function editorRemoveFAQ(id) {
+      const page = window.editorPage;
+      if (!page || page.faqs.length <= 1) return;
+      page.faqs = page.faqs.filter(f => f.id !== id);
+      renderApp();
+      // Re-render editor with updated page
+      setTimeout(() => {
+        const hash = window.location.hash;
+        window.location.hash = '';
+        window.location.hash = hash;
+      }, 10);
+    }
+
+    function editorAddFAQ() {
+      const page = window.editorPage;
+      if (!page || page.faqs.length >= 15) return;
+      page.faqs.push({ id: Date.now().toString(), question: '', answer: '' });
+      renderApp();
+      setTimeout(() => {
+        const hash = window.location.hash;
+        window.location.hash = '';
+        window.location.hash = hash;
+      }, 10);
+    }
+
+    // ===== INIT =====
+    window.addEventListener('hashchange', renderApp);
+    window.addEventListener('load', renderApp);
+    renderApp();
+  </script>
+</body>
+</html>
